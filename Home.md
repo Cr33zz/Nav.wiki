@@ -141,6 +141,8 @@ public class TestBot : IDisposable, NavigationObserver
         float dist = dir.Length();
         dir.Normalize();
 
+        //do whatever is necessary for a bot to move towards m_Navigator.GoToPosition
+        //in this example I just simulate movement by changing current position of bot
         m_Navigator.CurrentPos = m_Navigator.CurrentPos + dir * Math.Min(SPEED * dt, dist);
     }
     
