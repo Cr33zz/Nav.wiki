@@ -2,11 +2,11 @@ This is just draft of documentation. More will come soon.
 
 ## Overview
 
-Nav consists of 3 elements: navmesh, navigator and explorer. Navmesh is responsible for building, modifying and storing navigation data. User can implement its own navmesh class based on this one to automatically feed data to the system. Nav.D3.Navmesh serves as an example. Navigator is responsible for pathing. User sets all movement parameters through this class. Each navigator is connected to single navmesh, allowing multiple agents to share the same exploration data. Explorer is responsible for automatic navmesh traversal. There is sample explorer built-in already with fast and pretty much human-like exploration algorithm. Explorer is optional, but when provided must be connected with navmesh and navigator. Navigation data consists of grid cells and cells. Single cell is just axis aligned cuboid placed in 3D. Grid cells are form of spacial partitioning grouping cells which are inside its AABB.
+Nav consists of 3 elements: navmesh, navigator, and explorer. Navmesh is responsible for building, modifying and storing navigation data. User can implement its own navmesh class based on this one to automatically feed data to the system. Navigator is responsible for pathing. User sets all movement parameters through this class. Each navigator is connected to single navmesh, allowing multiple agents to share the same exploration data. Explorer is responsible for automatic navmesh traversal. There is sample explorer built-in already with fast and pretty much human-like exploration algorithm. Explorer is optional, but when provided must be connected with navmesh and navigator. Navigation data consists of grid cells and cells. A single cell is just axis aligned cuboid placed in 3D. Grid cells are a form of spatial partitioning grouping cells which are inside its AABB.
 
 ## Creation
 
-First step to using Nav is create an instance of proper navmesh class and navigator.
+The first step to using Nav is creating an instance of proper navmesh class and navigator.
 
 ~~~~
 Nav.Navmesh navmesh = new Nav.Navmesh();
@@ -16,11 +16,11 @@ Nav.ExplorationEngine explorer = new Nav.ExploreEngine.Nearest(navmesh, navigato
 
 ## Loading data
 
-By navigation data I mean set of grid cells, each with cells belonging to it. Currently new cells can be added with grid cells granularity with assumption that no new cells will be added to grid cell once it has been added to navmesh. Grid cells removal from navmesh is not implemented yet. Currently cells must be associated with grid cells by data supplier. Automatic grid generation is not implemented yet as well. Of course all cells can be as well placed in one huge grid cell for sake of simplicity. There are 3 ways of supplying navigation data.
+By navigation data, I mean set of grid cells, each with cells belonging to it. Currently, new cells can be added with grid cells granularity with an assumption that no new cells will be added to a grid cell once it has been added to navmesh. Grid cells removal from navmesh is not implemented yet. Currently, cells must be associated with grid cells by data supplier. Automatic grid generation is not implemented yet as well. Of course, all cells can be as well placed in one huge grid cell for sake of simplicity. There are 3 ways of supplying navigation data.
 
 ##### Load from text file. 
 
-File consists of multiple lines where grid cells and cells belonging to them are defined. After each grid cell definition there should be defined all cells belonging to it. Regions can be defined anywhere.
+A file consists of multiple lines where grid cells and cells belonging to them are defined. After each grid cell definition, there should be defined all cells belonging to it. Regions can be defined anywhere.
 
 ~~~~
 g 0 0 0 200 200 0 
@@ -35,26 +35,27 @@ r 75 75 0 100 100 0 3
 ~~~~
 
 
-##### Load from previously saved state in form of binary file. 
+##### Load from a previously saved state in form of a binary file. 
 
-Whole navigation state can be saved to file and loaded later (usually for debugging purposes).To serialize navmesh, navigator and explorator state call navmesh *Serialize*. State can be restored using *Deserialize*.
+Whole navigation state can be saved to file and loaded later (usually for debugging purposes).To serialize navmesh, navigator and explorer state call navmesh *Serialize*. The state can be restored using *Deserialize*.
 
 ##### Dynamically add new grid cells.
 
-Supplier should generate grid cell, fill it with cells overlapping its AABB and add it to navmesh using *Add*.
+A supplier should generate grid cell, fill it with cells overlapping its AABB and add it to navmesh using *Add*.
 
 ## Updates
 
-All updates and calculations are performed on separate threads, so there is no need for calling any kind of update function. Navigator needs actual agent position to properly track movement along internally calculated path.
+All updates and calculations are performed on separate threads, so there is no need for calling any kind of update function. Navigator needs actual agent position to properly track movement along an internally calculated path.
 
 ## Navigator
 
-Navigator is responsible to getting agent to desired location. If destination is outside navmesh, then path leads to closest position on navmesh. User must update navigator with current agent position and destination. In return he gets go to position.
+Navigator is responsible for getting an agent to the desired location. If a destination is outside navmesh, then path leads to the closest position on navmesh. User must update navigator with current agent position and destination. In return, he gets a go-to position.
 
 ##### Destinations
 
-There are 6 different destination types, however only two of them can be explicitely set by user. Each destination has priority. Starting from most important those are:
+There are 6 different destination types, however, only two of them can be explicitly set by user. Each destination has priority. Starting from most important those are:
 
+* runaway (automatically set a destination to closest navigation-wise safe spot on navmesh)
 * backtrack (automatically set when backtrack is enabled)
 * user (set through *Destination*)
 * custom (just like user but not cleared automatically when reached, set through *SetCustomDestination*)
